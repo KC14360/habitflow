@@ -1,0 +1,51 @@
+name: habitflow
+description: "HabitFlow - A premium habit tracking app for building consistency."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # Firebase
+  firebase_core: ^4.7.0
+  firebase_auth: ^6.4.0
+  cloud_firestore: ^6.3.0
+  firebase_messaging: ^16.2.0
+
+  # Auth
+  google_sign_in: ^7.2.0
+
+  # State Management
+  provider: ^6.1.5
+
+  # UI & Charts
+  fl_chart: ^1.2.0
+  table_calendar: ^3.2.0
+
+  # Notifications
+  flutter_local_notifications: ^21.0.0
+
+  # Storage
+  shared_preferences: ^2.5.5
+
+  # Utils
+  uuid: ^4.5.3
+  intl: ^0.20.2
+  connectivity_plus: ^6.0.0
+
+  # Google Fonts
+  google_fonts: ^6.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

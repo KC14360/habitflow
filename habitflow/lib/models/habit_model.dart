@@ -1,0 +1,207 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+
+enum HabitCategory {
+  health,
+  study,
+  fitness,
+  custom;
+
+  String get displayName {
+    switch (this) {
+      case HabitCategory.health:
+        return 'Health';
+      case HabitCategory.study:
+        return 'Study';
+      case HabitCategory.fitness:
+        return 'Fitness';
+      case HabitCategory.custom:
+        return 'Custom';
+    }
+  }
+
+  IconData get icon {
+    switch (this) {
+      case HabitCategory.health:
+        return Icons.favorite_rounded;
+      case HabitCategory.study:
+        return Icons.menu_book_rounded;
+      case HabitCategory.fitness:
+        return Icons.fitness_center_rounded;
+      case HabitCategory.custom:
+        return Icons.star_rounded;
+    }
+  }
+
+  Color get color {
+    switch (this) {
+      case HabitCategory.health:
+        return const Color(0xFFFF6B6B);
+      case HabitCategory.study:
+        return const Color(0xFF4ECDC4);
+      case HabitCategory.fitness:
+        return const Color(0xFFFFE66D);
+      case HabitCategory.custom:
+        return const Color(0xFF95E1D3);
+    }
+  }
+}
+
+enum FrequencyType {
+  daily,
+  specificDays,
+  timesPerWeek;
+
+  String get displayName {
+    switch (this) {
+      case FrequencyType.daily:
+        return 'Every Day';
+      case FrequencyType.specificDays:
+        return 'Specific Days';
+      case FrequencyType.timesPerWeek:
+        return 'Times Per Week';
+    }
+  }
+}
+
+class HabitFrequency {
+  final FrequencyType type;
+  final List<int>? specificDays; // 1=Mon, 7=Sun
+  final int? timesPerWeek;
+
+  HabitFrequency({
+    required this.type,
+    this.specificDays,
+    this.timesPerWeek,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'type': type.name,
+      'specificDays': specificDays,
+      'timesPerWeek': timesPerWeek,
+    };
+  }
+
+  factory HabitFrequency.fromMap(Map<String, dynamic> map) {
+    return HabitFrequency(
+      type: FrequencyType.values.firstWhere(
+        (e) => e.name == map['type'],
+        orElse: () => FrequencyType.daily,
+      ),
+      specificDays: map['specificDays'] != null
+          ? List<int>.from(map['specificDays'])
+          : null,
+      timesPerWeek: map['timesPerWeek'],
+    );
+  }
+
+  bool isScheduledForDay(DateTime date) {
+    switch (type) {
+      case FrequencyType.daily:
+        return true;
+      case FrequencyType.specificDays:
+        return specificDays?.contains(date.weekday) ?? false;
+      case FrequencyType.timesPerWeek:
+        // For "X times per week", always show it — tracking is flexible
+        return true;
+    }
+  }
+
+  HabitFrequency copyWith({
+    FrequencyType? type,
+    List<int>? specificDays,
+    int? timesPerWeek,
+  }) {
+    return HabitFrequency(
+      type: type ?? this.type,
+      specificDays: specificDays ?? this.specificDays,
+      timesPerWeek: timesPerWeek ?? this.timesPerWeek,
+    );
+  }
+}
+
+class HabitModel {
+  final String id;
+  final String title;
+  final HabitCategory category;
+  final HabitFrequency frequency;
+  final TimeOfDay? reminderTime;
+  final DateTime createdAt;
+  final bool isArchived;
+  final int sortOrder;
+
+  HabitModel({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.frequency,
+    this.reminderTime,
+    required this.createdAt,
+    this.isArchived = false,
+    this.sortOrder = 0,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'title': title,
+      'category': category.name,
+      'frequency': frequency.toMap(),
+      'reminderTime': reminderTime != null
+          ? {'hour': reminderTime!.hour, 'minute': reminderTime!.minute}
+          : null,
+      'createdAt': Timestamp.fromDate(createdAt),
+      'isArchived': isArchived,
+      'sortOrder': sortOrder,
+    };
+  }
+
+  factory HabitModel.fromMap(Map<String, dynamic> map, {String? docId}) {
+    return HabitModel(
+      id: docId ?? map['id'] ?? '',
+      title: map['title'] ?? '',
+      category: HabitCategory.values.firstWhere(
+        (e) => e.name == map['category'],
+        orElse: () => HabitCategory.custom,
+      ),
+      frequency: map['frequency'] != null
+          ? HabitFrequency.fromMap(Map<String, dynamic>.from(map['frequency']))
+          : HabitFrequency(type: FrequencyType.daily),
+      reminderTime: map['reminderTime'] != null
+          ? TimeOfDay(
+              hour: map['reminderTime']['hour'] ?? 9,
+              minute: map['reminderTime']['minute'] ?? 0,
+            )
+          : null,
+      createdAt: map['createdAt'] != null
+          ? (map['createdAt'] as Timestamp).toDate()
+          : DateTime.now(),
+      isArchived: map['isArchived'] ?? false,
+      sortOrder: map['sortOrder'] ?? 0,
+    );
+  }
+
+  HabitModel copyWith({
+    String? id,
+    String? title,
+    HabitCategory? category,
+    HabitFrequency? frequency,
+    TimeOfDay? reminderTime,
+    DateTime? createdAt,
+    bool? isArchived,
+    int? sortOrder,
+    bool clearReminder = false,
+  }) {
+    return HabitModel(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      category: category ?? this.category,
+      frequency: frequency ?? this.frequency,
+      reminderTime: clearReminder ? null : (reminderTime ?? this.reminderTime),
+      createdAt: createdAt ?? this.createdAt,
+      isArchived: isArchived ?? this.isArchived,
+      sortOrder: sortOrder ?? this.sortOrder,
+    );
+  }
+}
