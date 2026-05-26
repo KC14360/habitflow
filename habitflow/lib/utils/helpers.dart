@@ -17,12 +17,65 @@ class Helpers {
     return DateFormat('MMMM d, yyyy').format(date);
   }
 
+  /// Format date with timezone (e.g., "Sun, May 25, 2026 • 9:43 AM IST")
+  static String formatDateTimeWithTimezone(DateTime date) {
+    final dateStr = DateFormat('E, MMM d, yyyy').format(date);
+    final timeStr = DateFormat('h:mm a').format(date);
+    final tz = getTimezoneAbbreviation(date);
+    return '$dateStr • $timeStr $tz';
+  }
+
+  /// Format precise time with seconds (e.g., "9:43:32 AM")
+  static String formatPreciseTime(DateTime date) {
+    return DateFormat('h:mm:ss a').format(date);
+  }
+
+  /// Get timezone abbreviation from DateTime offset
+  static String getTimezoneAbbreviation(DateTime date) {
+    final offset = date.timeZoneOffset;
+    final hours = offset.inHours;
+    final minutes = offset.inMinutes.remainder(60).abs();
+    final sign = hours >= 0 ? '+' : '';
+    if (minutes == 0) {
+      return 'UTC$sign$hours';
+    }
+    return 'UTC$sign$hours:${minutes.toString().padLeft(2, '0')}';
+  }
+
+  /// Format as relative date ("Today", "Yesterday", or formatted date)
+  static String formatRelativeDate(DateTime date) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final dateOnly = DateTime(date.year, date.month, date.day);
+    final diff = today.difference(dateOnly).inDays;
+
+    if (diff == 0) return 'Today';
+    if (diff == 1) return 'Yesterday';
+    if (diff == -1) return 'Tomorrow';
+    if (diff > 0 && diff < 7) return '$diff days ago';
+    return formatDateDisplay(date);
+  }
+
+  /// Format created-at timestamp (e.g., "Created May 25, 2026 at 9:43 AM")
+  static String formatCreatedAt(DateTime date) {
+    final dateStr = DateFormat('MMM d, yyyy').format(date);
+    final timeStr = DateFormat('h:mm a').format(date);
+    return 'Created $dateStr at $timeStr';
+  }
+
+  /// Format day and month for compact display (e.g., "25 May")
+  static String formatDayMonth(DateTime date) {
+    return DateFormat('d MMM').format(date);
+  }
+
   /// Get greeting based on time of day
   static String getGreeting() {
     final hour = DateTime.now().hour;
+    if (hour < 5) return 'Good Night';
     if (hour < 12) return 'Good Morning';
     if (hour < 17) return 'Good Afternoon';
-    return 'Good Evening';
+    if (hour < 21) return 'Good Evening';
+    return 'Good Night';
   }
 
   /// Format time for display (e.g., "9:43 AM")
@@ -140,5 +193,19 @@ class Helpers {
   /// Get dates for last N days
   static List<String> getLastNDays(int n) {
     return List.generate(n, (i) => formatDate(DateTime.now().subtract(Duration(days: i))));
+  }
+
+  /// Get the most productive day of the week from completion dates
+  static int? getMostProductiveWeekday(List<String> completionDates) {
+    if (completionDates.isEmpty) return null;
+    final Map<int, int> dayCounts = {};
+    for (final date in completionDates) {
+      try {
+        final weekday = DateTime.parse(date).weekday;
+        dayCounts[weekday] = (dayCounts[weekday] ?? 0) + 1;
+      } catch (_) {}
+    }
+    if (dayCounts.isEmpty) return null;
+    return dayCounts.entries.reduce((a, b) => a.value > b.value ? a : b).key;
   }
 }

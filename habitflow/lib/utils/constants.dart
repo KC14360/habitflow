@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class AppConstants {
   // App
   static const String appName = 'HabitFlow';
-  static const String appVersion = '1.0.0';
+  static const String appVersion = '1.1.0';
 
   // Free Tier Limits
   static const int maxFreeHabits = 5;
@@ -36,18 +36,29 @@ class AppConstants {
 
   // Suggested Habits
   static const List<Map<String, String>> suggestedHabits = [
-    {'title': 'Drink 8 glasses of water', 'category': 'health'},
-    {'title': 'Morning meditation', 'category': 'health'},
-    {'title': 'Read for 30 minutes', 'category': 'study'},
-    {'title': 'Review study notes', 'category': 'study'},
-    {'title': '30 min workout', 'category': 'fitness'},
-    {'title': 'Go for a walk', 'category': 'fitness'},
-    {'title': 'Journal before bed', 'category': 'custom'},
-    {'title': 'No social media for 1 hour', 'category': 'custom'},
-    {'title': 'Practice coding', 'category': 'study'},
-    {'title': 'Eat a healthy breakfast', 'category': 'health'},
-    {'title': 'Stretching routine', 'category': 'fitness'},
-    {'title': 'Write 3 gratitudes', 'category': 'custom'},
+    {'title': 'Drink 8 glasses of water', 'category': 'health', 'emoji': '💧'},
+    {'title': 'Morning meditation', 'category': 'health', 'emoji': '🧘'},
+    {'title': 'Read for 30 minutes', 'category': 'study', 'emoji': '📖'},
+    {'title': 'Review study notes', 'category': 'study', 'emoji': '📝'},
+    {'title': '30 min workout', 'category': 'fitness', 'emoji': '💪'},
+    {'title': 'Go for a walk', 'category': 'fitness', 'emoji': '🚶'},
+    {'title': 'Journal before bed', 'category': 'custom', 'emoji': '📓'},
+    {'title': 'No social media for 1 hour', 'category': 'custom', 'emoji': '📵'},
+    {'title': 'Practice coding', 'category': 'study', 'emoji': '💻'},
+    {'title': 'Eat a healthy breakfast', 'category': 'health', 'emoji': '🥗'},
+    {'title': 'Stretching routine', 'category': 'fitness', 'emoji': '🤸'},
+    {'title': 'Write 3 gratitudes', 'category': 'custom', 'emoji': '🙏'},
+  ];
+
+  // Mood emojis (1-5 scale)
+  static const List<String> moodEmojis = ['😞', '😐', '😊', '😄', '🤩'];
+  static const List<String> moodLabels = ['Rough', 'Okay', 'Good', 'Great', 'Amazing'];
+
+  // Habit emoji options
+  static const List<String> habitEmojis = [
+    '💧', '🧘', '📖', '📝', '💪', '🚶', '📓', '📵', '💻', '🥗', '🤸', '🙏',
+    '🏃', '🎯', '🌅', '🛌', '🎨', '🎵', '🧠', '💊', '🥤', '🍎', '🏋️', '🧹',
+    '📚', '✍️', '🏊', '🚴', '🧘‍♂️', '🌿', '💤', '🎸', '🖥️', '🏠', '🐕', '🧪',
   ];
 
   // Days of week
@@ -119,4 +130,33 @@ class AppColors {
   static const Color premiumGold = Color(0xFFFFD700);
   static const Color premiumGradientStart = Color(0xFFFFD700);
   static const Color premiumGradientEnd = Color(0xFFFFA500);
+
+  // Mood colors (1-5)
+  static const List<Color> moodColors = [
+    Color(0xFFFF6B6B), // 1 - rough
+    Color(0xFFFFBE0B), // 2 - okay
+    Color(0xFF4ECDC4), // 3 - good
+    Color(0xFF00C9A7), // 4 - great
+    Color(0xFF6C63FF), // 5 - amazing
+  ];
+
+  // Gradient pairs for various contexts
+  static const List<List<Color>> cardGradients = [
+    [Color(0xFF6C63FF), Color(0xFF8B83FF)],
+    [Color(0xFFFF6584), Color(0xFFFF8FA3)],
+    [Color(0xFF00C9A7), Color(0xFF4ECDC4)],
+    [Color(0xFFFF9F43), Color(0xFFFFBE0B)],
+  ];
+
+  // Glassmorphism
+  static const Color glassLight = Color(0x40FFFFFF);
+  static const Color glassDark = Color(0x20FFFFFF);
+  static const Color glassBorderLight = Color(0x30FFFFFF);
+  static const Color glassBorderDark = Color(0x15FFFFFF);
+
+  // Streak tier colors
+  static const Color streakBronze = Color(0xFFCD7F32);
+  static const Color streakSilver = Color(0xFFC0C0C0);
+  static const Color streakGold = Color(0xFFFFD700);
+  static const Color streakDiamond = Color(0xFFB9F2FF);
 }

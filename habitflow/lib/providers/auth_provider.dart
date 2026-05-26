@@ -23,12 +23,14 @@ class AuthProvider extends ChangeNotifier {
   bool get isFirebaseAvailable => _firebaseAvailable;
 
   AuthProvider() {
+    _authService = AuthService();
+    _firestoreService = FirestoreService();
+    // Verify Firebase is truly initialized — checkAvailability() throws [core/no-app]
+    // if Firebase.initializeApp() was never called or failed.
     try {
-      _authService = AuthService();
-      _firestoreService = FirestoreService();
-      // Test if Firebase is actually usable
-      _authService!.authStateChanges.listen(_onAuthStateChanged);
+      _authService!.checkAvailability();
       _firebaseAvailable = true;
+      _authService!.authStateChanges.listen(_onAuthStateChanged);
     } catch (e) {
       _firebaseAvailable = false;
       debugPrint('Firebase Auth not available — running in guest mode: $e');
@@ -47,7 +49,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<bool> signUpWithEmail(String email, String password, String displayName) async {
     if (!_firebaseAvailable || _authService == null) {
-      _setError('Firebase is not configured');
+      _setError('Firebase is not configured. Please set up Firebase to create an account.');
       return false;
     }
     _setLoading(true);
@@ -66,7 +68,7 @@ class AuthProvider extends ChangeNotifier {
       _setLoading(false);
       return true;
     } catch (e) {
-      _setError(e.toString());
+      _setError(_sanitizeError(e.toString()));
       _setLoading(false);
       return false;
     }
@@ -74,7 +76,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<bool> signInWithEmail(String email, String password) async {
     if (!_firebaseAvailable || _authService == null) {
-      _setError('Firebase is not configured');
+      _setError('Firebase is not configured. Please set up Firebase to sign in.');
       return false;
     }
     _setLoading(true);
@@ -84,7 +86,7 @@ class AuthProvider extends ChangeNotifier {
       _setLoading(false);
       return true;
     } catch (e) {
-      _setError(e.toString());
+      _setError(_sanitizeError(e.toString()));
       _setLoading(false);
       return false;
     }
@@ -92,7 +94,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<bool> signInWithGoogle() async {
     if (!_firebaseAvailable || _authService == null) {
-      _setError('Firebase is not configured');
+      _setError('Firebase is not configured. Please set up Firebase to use Google Sign-In.');
       return false;
     }
     _setLoading(true);
@@ -118,7 +120,7 @@ class AuthProvider extends ChangeNotifier {
       _setLoading(false);
       return true;
     } catch (e) {
-      _setError(e.toString());
+      _setError(_sanitizeError(e.toString()));
       _setLoading(false);
       return false;
     }
@@ -150,4 +152,15 @@ class AuthProvider extends ChangeNotifier {
   void _setLoading(bool v) { _isLoading = v; notifyListeners(); }
   void _setError(String e) { _error = e; notifyListeners(); }
   void _clearError() { _error = null; }
+
+  /// Strips internal/technical details from error strings shown to users.
+  String _sanitizeError(String raw) {
+    if (raw.contains('ClientID not set') || raw.contains('clientId') || raw.contains('AssertionError')) {
+      return 'Google Sign-In is not configured for this platform.';
+    }
+    if (raw.contains('[core/no-app]') || raw.contains('Firebase App') || raw.contains('initializeApp')) {
+      return 'Firebase is not configured. Please set up Firebase to use this feature.';
+    }
+    return raw;
+  }
 }

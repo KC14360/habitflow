@@ -92,10 +92,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     show: true,
                     bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, getTitlesWidget: (v, m) {
                       if (_isWeekly) {
+                        final date = DateTime.now().subtract(Duration(days: 6 - v.toInt()));
                         final days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-                        return Padding(padding: const EdgeInsets.only(top: 8), child: Text(days[v.toInt() % 7], style: theme.textTheme.labelSmall));
+                        final label = days[date.weekday - 1];
+                        return Padding(padding: const EdgeInsets.only(top: 8), child: Text(label, style: theme.textTheme.labelSmall));
                       }
-                      return Padding(padding: const EdgeInsets.only(top: 8), child: Text('${v.toInt() + 1}', style: theme.textTheme.labelSmall));
+                      final date = DateTime.now().subtract(Duration(days: 29 - v.toInt()));
+                      return Padding(padding: const EdgeInsets.only(top: 8), child: Text('${date.day}', style: theme.textTheme.labelSmall));
                     })),
                     leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                     topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),

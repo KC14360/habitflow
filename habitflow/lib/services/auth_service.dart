@@ -21,6 +21,12 @@ class AuthService {
 
   bool get isAvailable => _available;
 
+  /// Probes FirebaseAuth.instance — throws [core/no-app] if Firebase is not initialized.
+  void checkAvailability() {
+    _authInstance = FirebaseAuth.instance; // throws if Firebase not initialized
+    _available = true;
+  }
+
   Stream<User?> get authStateChanges {
     try {
       return _auth.authStateChanges();
@@ -65,8 +71,14 @@ class AuthService {
       return await _auth.signInWithCredential(credential);
     } on FirebaseAuthException catch (e) {
       throw _handleAuthError(e);
+    } on AssertionError {
+      throw 'Google Sign-In is not configured. Please set up Firebase for your platform.';
     } catch (e) {
-      throw 'Google Sign-In failed: $e';
+      final msg = e.toString();
+      if (msg.contains('ClientID not set') || msg.contains('clientId')) {
+        throw 'Google Sign-In is not configured. Please set up Firebase for your platform.';
+      }
+      throw 'Google Sign-In failed: $msg';
     }
   }
 

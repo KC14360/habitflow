@@ -17,6 +17,7 @@ class HabitProvider extends ChangeNotifier {
   List<HabitModel> _habits = [];
   final Map<String, Map<String, bool>> _completions = {}; // habitId -> {date: bool}
   final Map<String, List<String>> _completionDates = {}; // habitId -> [dates]
+  final Map<String, Map<String, int>> _completionMoods = {}; // habitId -> {date: moodRating}
   bool _isLoading = false;
   String? _error;
   bool _isPremium = false;
@@ -87,6 +88,9 @@ class HabitProvider extends ChangeNotifier {
     required HabitCategory category,
     required HabitFrequency frequency,
     TimeOfDay? reminderTime,
+    String? description,
+    String? iconEmoji,
+    DateTime? startDate,
   }) async {
     if (_userId == null) return false;
     if (!canAddHabit()) return false;
@@ -94,10 +98,14 @@ class HabitProvider extends ChangeNotifier {
     final habit = HabitModel(
       id: _uuid.v4(),
       title: title,
+      description: description,
+      iconEmoji: iconEmoji,
       category: category,
       frequency: frequency,
       reminderTime: reminderTime,
       createdAt: DateTime.now(),
+      timezone: DateTime.now().timeZoneName,
+      startDate: startDate,
       sortOrder: _habits.length,
     );
 
@@ -154,6 +162,7 @@ class HabitProvider extends ChangeNotifier {
       _habits.removeWhere((h) => h.id == habitId);
       _completions.remove(habitId);
       _completionDates.remove(habitId);
+      _completionMoods.remove(habitId);
       await _notificationService.cancelHabitReminder(habitId.hashCode);
       notifyListeners();
       return true;
@@ -173,7 +182,7 @@ class HabitProvider extends ChangeNotifier {
     return _completions[habitId]?[date] ?? _completionDates[habitId]?.contains(date) ?? false;
   }
 
-  Future<int> toggleCompletion(String habitId) async {
+  Future<int> toggleCompletion(String habitId, {int? moodRating, String? note}) async {
     if (_userId == null) return 0;
     final today = Helpers.formatDate(DateTime.now());
     final wasCompleted = isCompletedToday(habitId);
@@ -184,8 +193,14 @@ class HabitProvider extends ChangeNotifier {
     if (!wasCompleted) {
       _completionDates.putIfAbsent(habitId, () => []);
       _completionDates[habitId]!.add(today);
+      // Track mood if provided
+      if (moodRating != null) {
+        _completionMoods.putIfAbsent(habitId, () => {});
+        _completionMoods[habitId]![today] = moodRating;
+      }
     } else {
       _completionDates[habitId]?.remove(today);
+      _completionMoods[habitId]?.remove(today);
     }
     notifyListeners();
 
@@ -196,6 +211,9 @@ class HabitProvider extends ChangeNotifier {
           completed: true,
           timestamp: DateTime.now(),
           xpEarned: AppConstants.xpPerCompletion,
+          moodRating: moodRating,
+          note: note,
+          timezone: DateTime.now().timeZoneName,
         );
         if (_userId != 'guest') await _firestoreService.setCompletion(_userId!, habitId, completion);
         return AppConstants.xpPerCompletion;
@@ -210,6 +228,7 @@ class HabitProvider extends ChangeNotifier {
         _completionDates[habitId]!.add(today);
       } else {
         _completionDates[habitId]?.remove(today);
+        _completionMoods[habitId]?.remove(today);
       }
       notifyListeners();
       return 0;
@@ -239,5 +258,15 @@ class HabitProvider extends ChangeNotifier {
   int get overallCurrentStreak {
     if (_habits.isEmpty) return 0;
     return _habits.map((h) => getCurrentStreak(h.id)).reduce((a, b) => a > b ? a : b);
+  }
+
+  /// Get the mood rating for a specific habit on a specific date.
+  int? getMoodForDate(String habitId, String date) {
+    return _completionMoods[habitId]?[date];
+  }
+
+  /// Get all mood ratings for a habit as a date -> mood map.
+  Map<String, int> getMoodHistory(String habitId) {
+    return Map<String, int>.unmodifiable(_completionMoods[habitId] ?? {});
   }
 }
